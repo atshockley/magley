@@ -10,17 +10,14 @@ type SendGridMailService = any
 
 let sgMailInstance: SendGridMailService | null = null
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 async function getSendGridClient(): Promise<SendGridMailService | null> {
   if (sgMailInstance) {
     return sgMailInstance
   }
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/consistent-type-imports
-    const sgMail = require('@sendgrid/mail')
-    const MailService = sgMail.MailService
-    sgMailInstance = new MailService()
+    const sgMail = await import('@sendgrid/mail')
+    sgMailInstance = sgMail.default
     return sgMailInstance
   } catch (error) {
     console.warn('@sendgrid/mail not installed:', error)
@@ -28,12 +25,10 @@ async function getSendGridClient(): Promise<SendGridMailService | null> {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 async function getTwilioClient(): Promise<any> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/consistent-type-imports
-    const twilio = require('twilio')
-    return twilio
+    const twilio = await import('twilio')
+    return twilio.default
   } catch (error) {
     console.warn('twilio not installed:', error)
     return null
