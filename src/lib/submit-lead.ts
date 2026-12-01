@@ -59,20 +59,27 @@ function escapeHtml(text: string): string {
 
 async function sendEmailNotification(formData: z.infer<typeof leadFormValidator>): Promise<{ success: boolean; error?: string }> {
   try {
-    const sgMail = await getSendGridClient()
-    if (!sgMail) {
-      console.warn('SendGrid service not available')
-      return { success: false, error: 'Email service unavailable' }
-    }
-
     const apiKey = process.env.SENDGRID_API_KEY
     const fromEmail = process.env.SENDGRID_FROM_EMAIL
     const toEmail =
       process.env.LEAD_EMAIL || 'contact@independentcontractorsolutions.com'
 
-    if (!apiKey) {
-      console.error('SENDGRID_API_KEY not configured')
-      return { success: false, error: 'Email service not configured' }
+    // Test mode: log instead of sending if no real API key
+    if (!apiKey || apiKey.startsWith('test-')) {
+      console.log('📧 [TEST MODE] Email notification:', {
+        to: toEmail,
+        from: fromEmail || 'noreply@independentcontractorsolutions.com',
+        subject: `New Lead Inquiry: ${formData.name}`,
+        name: formData.name,
+        email: formData.email,
+      })
+      return { success: true }
+    }
+
+    const sgMail = await getSendGridClient()
+    if (!sgMail) {
+      console.warn('SendGrid service not available')
+      return { success: false, error: 'Email service unavailable' }
     }
 
     sgMail.setApiKey(apiKey)
@@ -116,20 +123,25 @@ async function sendEmailNotification(formData: z.infer<typeof leadFormValidator>
 
 async function sendSmsNotification(formData: z.infer<typeof leadFormValidator>): Promise<{ success: boolean; error?: string }> {
   try {
-    const TwilioClient = await getTwilioClient()
-    if (!TwilioClient) {
-      console.warn('Twilio service not available')
-      return { success: false, error: 'SMS service unavailable' }
-    }
-
     const accountSid = process.env.TWILIO_ACCOUNT_SID
     const authToken = process.env.TWILIO_AUTH_TOKEN
     const fromPhone = process.env.TWILIO_PHONE_NUMBER
     const toPhone = process.env.LEAD_PHONE || '+15135092948'
 
-    if (!accountSid || !authToken || !fromPhone) {
-      console.error('Twilio credentials not configured')
-      return { success: false, error: 'SMS service not configured' }
+    // Test mode: log instead of sending if no real credentials
+    if (!accountSid || !authToken || accountSid.startsWith('test-')) {
+      console.log('📱 [TEST MODE] SMS notification:', {
+        to: toPhone,
+        from: fromPhone,
+        body: `New Lead: ${formData.name} (${formData.phone}). Service: ${formData.serviceInterest || 'General'}. Email: ${formData.email}`,
+      })
+      return { success: true }
+    }
+
+    const TwilioClient = await getTwilioClient()
+    if (!TwilioClient) {
+      console.warn('Twilio service not available')
+      return { success: false, error: 'SMS service unavailable' }
     }
 
     const client = TwilioClient(accountSid, authToken)
