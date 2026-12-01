@@ -74,6 +74,31 @@ Confirm service-area coverage by service before making detailed coverage promise
 
 Treat these as supplied reference details; verify ownership, spelling, preferred public contact details, and domain status before launch. The lead requirement is explicit: inquiries should reach the business owner's **email and cell phone**. Do not assume the email/phone notification mechanism or credentials; determine and implement an appropriate production solution.
 
+### Testing vs. Production Email/SMS Destinations
+**IMPORTANT FOR PHASE 2 IMPLEMENTATION:**
+
+During development and testing, lead form submissions should be routed to:
+- **Email:** pulpfuture.com (test inbox)
+- **SMS:** 513-783-5756 (developer test phone)
+
+When ready to deploy to production, switch to Kevin's actual contact information:
+- **Email:** pmkevinjones@gmail.com (or preferred production email)
+- **Phone:** 513-509-2948 (confirmed production SMS destination)
+
+**Implementation approach:**
+1. Use environment variables to control routing: `LEAD_EMAIL` and `LEAD_PHONE`
+2. Set test values in `.env.local` for development
+3. Set production values in Vercel environment variables before launch
+4. Never hardcode email/phone addresses; always read from environment
+5. Clearly document the switch from test to production in deployment checklist
+
+**Before production deployment, verify:**
+- [ ] `LEAD_EMAIL` is set to Kevin's production email
+- [ ] `LEAD_PHONE` is set to Kevin's production phone (513-509-2948)
+- [ ] SendGrid is configured with production API key
+- [ ] Twilio is configured with production credentials
+- [ ] Test a lead submission to confirm delivery to production addresses
+
 ## Content and Brand Direction
 The reference images are **content sources only**, not design requirements. Extract relevant business information, but do not copy their flyer layouts, typography, color scheme, logo treatment, slogans, visual clutter, or overall design.
 
