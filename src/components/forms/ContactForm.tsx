@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { SITE_CONFIG } from "@/lib/config"
 import { Mail, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { submitLeadForm } from "@/lib/submit-lead"
 
 type FormState = "idle" | "submitting" | "success" | "error"
 
@@ -33,33 +34,11 @@ export function ContactForm() {
     setErrorMessage("")
 
     try {
-      // Validate required fields
-      if (!formData.name.trim()) {
-        throw new Error("Name is required")
-      }
-      if (!formData.email.trim()) {
-        throw new Error("Email is required")
-      }
-      if (!formData.phone.trim()) {
-        throw new Error("Phone is required")
-      }
+      // Call server function with form data
+      const response = await submitLeadForm({ data: formData })
 
-      // Validate email format
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(formData.email)) {
-        throw new Error("Please enter a valid email address")
-      }
-
-      // Send to API
-      const response = await fetch("/api/send-lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      })
-
-      if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.message || "Failed to submit form. Please try again.")
+      if (!response.success) {
+        throw new Error(response.error || "Failed to submit form. Please try again.")
       }
 
       setState("success")
