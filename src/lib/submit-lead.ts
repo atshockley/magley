@@ -191,7 +191,6 @@ export const submitLeadForm = createServerFn({ method: 'POST' })
       }
 
       const emailResult = await sendEmailNotification(formData)
-      const smsResult = await sendSmsNotification(formData)
 
       console.log('Lead submission processed:', {
         name: formData.name,
@@ -199,10 +198,9 @@ export const submitLeadForm = createServerFn({ method: 'POST' })
         phone: formData.phone,
         timestamp: new Date().toISOString(),
         emailSent: emailResult.success,
-        smsSent: smsResult.success,
       })
 
-      if (!emailResult.success && !smsResult.success) {
+      if (!emailResult.success) {
         return {
           success: false,
           error:
